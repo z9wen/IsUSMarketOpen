@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "isusmarketopen",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  // zwill.net must be a zone on the same Cloudflare account; the DNS record is created on deploy.
+  "routes": [{ "pattern": "usmarket.zwill.net", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Every language path (/ja/, /zh-tw/ …) is the same single-page app.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // Holds unscheduled closures: found by the hourly check, or added by hand.
+  "kv_namespaces": [{ "binding": "CALENDAR" }],
+  // Every hour, at 17 minutes past.
+  "triggers": { "crons": ["17 * * * *"] },
+  "observability": { "enabled": true }
+}

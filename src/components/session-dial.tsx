@@ -1,0 +1,116 @@
+import { useMemo } from 'react'
+import { Countdown } from '@/components/countdown'
+import { SESSION_STROKE, SESSION_VAR, type SessionTone } from '@/components/session-tone'
+import { useFormatters } from '@/hooks/use-formatters'
+import { minuteOf } from '@/hooks/use-now'
+import { fill, type Dict } from '@/i18n'
+import { addDays, sessionsBetween, wallClock, zonedInstant, type CalendarOverrides, type MarketStatus } from '@/lib/market'
+import { usePreferences } from '@/preferences/context'
+
+const SIZE = 400
+const CENTER = SIZE / 2
+const RADIUS = 172
+const STROKE = 20
+/** Degrees trimmed from each end of an arc so neighbours read as separate. */
+const GAP = 0.7
+
+function point(angle: number, radius: number): [number, number] {
+  const rad = ((angle - 90) * Math.PI) / 180
+  return [CENTER + radius * Math.cos(rad), CENTER + radius * Math.sin(rad)]
+}
+
+function arc(from: number, to: number): string {
+  const [x0, y0] = point(from, RADIUS)
+  const [x1, y1] = point(to, RADIUS)
+  return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${RADIUS} ${RADIUS} 0 ${to - from > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`
+}
+
+function countdownLabel(status: MarketStatus, dict: Dict): string {
+  const session = dict.session[status.next.kind]
+  if (!status.current) return fill(dict.countdown.opensIn, { session })
+  return status.nextIsContinuous ? fill(dict.countdown.startsIn, { session }) : dict.countdown.stopsIn
+}
+
+/**
+ * The viewer's day as a 24-hour dial: midnight at the top, each US session an
+ * arc where it falls on their clock, a marker at the present moment, and the
+ * time left in the current state at the centre.
+ */
+export function SessionDial({ now, status, overrides }: { now: number; status: MarketStatus; overrides: CalendarOverrides }) {
+  const { dict, timeZone } = usePreferences()
+  const { local } = useFormatters()
+  const minute = minuteOf(now)
+  const tone: SessionTone = status.current?.kind ?? 'closed'
+
+  const { start, span, sessions } = useMemo(() => {
+    const today = wallClock(minute, timeZone).date
+    const start = zonedInstant(timeZone, today)
+    const end = zonedInstant(timeZone, addDays(today, 1))
+    return { start, span: end - start, sessions: sessionsBetween(start, end, overrides) }
+  }, [minute, timeZone, overrides])
+
+  const angle = (t: number) => Math.min(Math.max((t - start) / span, 0), 1) * 360
+  const nowAngle = angle(now)
+  const [knobX, knobY] = point(nowAngle, RADIUS)
+  const summary = sessions
+    .map((s) => `${dict.session[s.kind]} ${local.time(Math.max(s.start, start))}–${local.time(Math.min(s.end, start + span))}`)
+    .join(', ')
+
+  return (
+    <div className="relative mx-auto aspect-square w-full max-w-[25rem]">
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`${dict.timeline.title}: ${summary || dict.timeline.noTrading}`} className="size-full">
+        <circle cx={CENTER} cy={CENTER} r={RADIUS} fill="none" strokeWidth={STROKE} className="stroke-muted" />
+        {sessions.map((s, i) => {
+          const from = angle(s.start) + GAP
+          const to = angle(s.end) - GAP
+          if (to <= from) return null
+          const split = Math.min(Math.max(nowAngle, from), to)
+          const delay = { animationDelay: `${i * 110}ms` }
+          return (
+            <g key={s.start} fill="none" strokeWidth={STROKE} className={SESSION_STROKE[s.kind]}>
+              {split > from && <path d={arc(from, split)} pathLength={1} opacity={0.32} className="animate-arc-sweep" style={delay} />}
+              {to > split && <path d={arc(split, to)} pathLength={1} className="animate-arc-sweep" style={delay} />}
+            </g>
+          )
+        })}
+        {Array.from({ length: 24 }, (_, hour) => {
+          const major = hour % 6 === 0
+          const [x0, y0] = point(hour * 15, RADIUS - STROKE / 2 - 8)
+          const [x1, y1] = point(hour * 15, RADIUS - STROKE / 2 - (major ? 17 : 12))
+          return (
+            <line
+              key={hour}
+              x1={x0}
+              y1={y0}
+              x2={x1}
+              y2={y1}
+              strokeWidth={major ? 1.5 : 1}
+              strokeLinecap="round"
+              className={major ? 'stroke-foreground/50' : 'stroke-foreground/20'}
+            />
+          )
+        })}
+        {[0, 6, 12, 18].map((hour) => {
+          const [x, y] = point(hour * 15, RADIUS - STROKE / 2 - 31)
+          return (
+            <text key={hour} x={x} y={y} textAnchor="middle" dominantBaseline="central" className="fill-muted-foreground text-[13px] font-medium tabular-nums">
+              {String(hour).padStart(2, '0')}
+            </text>
+          )
+        })}
+        <g className="animate-knob-in">
+          <circle cx={knobX} cy={knobY} r={STROKE / 2 + 5} className="fill-background" />
+          <circle cx={knobX} cy={knobY} r={STROKE / 2 + 2} className="fill-foreground" />
+          <circle cx={knobX} cy={knobY} r={STROKE / 2 - 4} fill={SESSION_VAR[tone]} />
+        </g>
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <p className="text-sm text-muted-foreground">{countdownLabel(status, dict)}</p>
+        <Countdown target={status.changeAt} now={now} className="mt-3 text-[clamp(2.25rem,11vw,3.25rem)]" />
+        <p className="mt-4 text-sm text-muted-foreground tabular-nums">
+          {dict.timeline.now} <span className="font-medium text-foreground">{local.time(now)}</span>
+        </p>
+      </div>
+    </div>
+  )
+}

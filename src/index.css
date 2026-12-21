@@ -1,0 +1,143 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/archivo/wdth.css";
+
+/* The site is dark only, so `dark:` styles always apply. */
+@custom-variant dark (&);
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    /* Archivo sets Latin text and every numeral; CJK falls through to the platform face. */
+    --font-sans: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+    --color-session-overnight: var(--session-overnight);
+    --color-session-pre: var(--session-pre);
+    --color-session-regular: var(--session-regular);
+    --color-session-post: var(--session-post);
+    --color-session-closed: var(--session-closed);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Ink ground. Every neutral carries the ground's hue, so nothing reads as plain grey. */
+:root {
+    --radius: 0.625rem;
+    --background: oklch(0.145 0.012 265);
+    --foreground: oklch(0.965 0.006 265);
+    --card: oklch(0.19 0.014 265);
+    --card-foreground: var(--foreground);
+    --popover: oklch(0.21 0.015 265);
+    --popover-foreground: var(--foreground);
+    --primary: oklch(0.93 0.008 265);
+    --primary-foreground: oklch(0.2 0.014 265);
+    --secondary: oklch(0.26 0.016 265);
+    --secondary-foreground: var(--foreground);
+    --muted: oklch(0.245 0.016 265);
+    --muted-foreground: oklch(0.72 0.02 265);
+    --accent: oklch(0.27 0.018 265);
+    --accent-foreground: var(--foreground);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(0.965 0.006 265 / 12%);
+    --input: oklch(0.965 0.006 265 / 16%);
+    --ring: oklch(0.62 0.03 265);
+    /* The trading day as a sky: night, dawn, day, dusk. Matched lightness so no session shouts. */
+    --session-overnight: oklch(0.66 0.17 285);
+    --session-pre: oklch(0.8 0.15 75);
+    --session-regular: oklch(0.8 0.19 150);
+    --session-post: oklch(0.72 0.14 235);
+    --session-closed: oklch(0.5 0.02 265);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    font-optical-sizing: auto;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-synthesis: none;
+  }
+}
+
+::selection {
+  background: color-mix(in oklch, var(--session-overnight) 45%, transparent);
+  color: var(--foreground);
+}
+
+/* Large type tightens as it grows; body stays near zero. */
+@utility text-display {
+  font-size: clamp(2.25rem, 1.4rem + 4.2vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-weight: 650;
+  font-stretch: 112%;
+}
+
+/* Numerals that carry the page: wide, steady, tabular. */
+@utility text-numeral {
+  font-stretch: 122%;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* The one authored moment: on arrival, each session sweeps onto the dial in turn. */
+@keyframes arc-sweep {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@utility animate-arc-sweep {
+  stroke-dasharray: 1;
+  animation: arc-sweep 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes knob-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility animate-knob-in {
+  animation: knob-in 400ms ease-out 700ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}
