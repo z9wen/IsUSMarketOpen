@@ -9,6 +9,7 @@ export const en: Dict = {
   },
   session: { overnight: 'Night session', pre: 'Pre-market', regular: 'Regular hours', post: 'After hours' },
   headline: {
+    offHours: 'Outside regular hours',
     overnight: 'Night session is trading',
     pre: 'Pre-market is trading',
     regular: 'The market is open',
@@ -29,8 +30,7 @@ export const en: Dict = {
   },
   countdown: {
     opensIn: '{session} opens in',
-    startsIn: '{session} starts in',
-    stopsIn: 'Trading stops in',
+    closesIn: 'Regular hours close in',
     days: '{n}d',
   },
   when: '{local} your time · {ny} New York',

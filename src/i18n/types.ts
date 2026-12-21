@@ -6,11 +6,11 @@ export interface Dict {
   /** Short noun for each session. */
   session: Record<SessionKind, string>
   /** What is happening right now. */
-  headline: Record<SessionKind | 'closed', string>
+  headline: Record<SessionKind | 'closed' | 'offHours', string>
   /** One line of context under the headline. */
   detail: Record<SessionKind, string>
   closed: { pause: string; weekend: string; holiday: string }
-  countdown: { opensIn: string; startsIn: string; stopsIn: string; days: string }
+  countdown: { opensIn: string; closesIn: string; days: string }
   when: string
   timeline: { title: string; noTrading: string; now: string }
   holidayBreak: { label: string; window: string }

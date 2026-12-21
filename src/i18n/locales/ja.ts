@@ -9,6 +9,7 @@ export const ja: Dict = {
   },
   session: { overnight: 'ナイトセッション', pre: 'プレマーケット', regular: '通常取引', post: 'アフターマーケット' },
   headline: {
+    offHours: '通常取引時間外',
     overnight: 'ナイトセッション取引中',
     pre: 'プレマーケット取引中',
     regular: '米国市場は取引中',
@@ -29,8 +30,7 @@ export const ja: Dict = {
   },
   countdown: {
     opensIn: '{session}開始まで',
-    startsIn: '{session}開始まで',
-    stopsIn: '取引休止まで',
+    closesIn: '通常取引終了まで',
     days: '{n}日',
   },
   when: '現地時間 {local} · ニューヨーク {ny}',

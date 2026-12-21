@@ -9,6 +9,7 @@ export const zhTW: Dict = {
   },
   session: { overnight: '夜盤', pre: '盤前', regular: '盤中', post: '盤後' },
   headline: {
+    offHours: '非盤中時段',
     overnight: '夜盤交易中',
     pre: '盤前交易中',
     regular: '美股開盤中',
@@ -28,8 +29,7 @@ export const zhTW: Dict = {
   },
   countdown: {
     opensIn: '距離{session}開始',
-    startsIn: '距離{session}開始',
-    stopsIn: '距離交易暫停',
+    closesIn: '距離盤中收盤',
     days: '{n} 天',
   },
   when: '你的時間 {local} · 紐約 {ny}',

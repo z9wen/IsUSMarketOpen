@@ -9,6 +9,7 @@ export const zhCN: Dict = {
   },
   session: { overnight: '夜盘', pre: '盘前', regular: '盘中', post: '盘后' },
   headline: {
+    offHours: '非盘中时段',
     overnight: '夜盘交易中',
     pre: '盘前交易中',
     regular: '美股开盘中',
@@ -28,8 +29,7 @@ export const zhCN: Dict = {
   },
   countdown: {
     opensIn: '距离{session}开始',
-    startsIn: '距离{session}开始',
-    stopsIn: '距离交易暂停',
+    closesIn: '距离盘中收盘',
     days: '{n} 天',
   },
   when: '你的时间 {local} · 纽约 {ny}',

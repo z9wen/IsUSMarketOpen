@@ -9,6 +9,7 @@ export const ko: Dict = {
   },
   session: { overnight: '야간 세션', pre: '프리마켓', regular: '정규장', post: '애프터마켓' },
   headline: {
+    offHours: '정규장 시간 외',
     overnight: '야간 세션 거래 중',
     pre: '프리마켓 거래 중',
     regular: '미국 증시 개장 중',
@@ -29,8 +30,7 @@ export const ko: Dict = {
   },
   countdown: {
     opensIn: '{session} 시작까지',
-    startsIn: '{session} 시작까지',
-    stopsIn: '거래 중단까지',
+    closesIn: '정규장 마감까지',
     days: '{n}일',
   },
   when: '내 시간 {local} · 뉴욕 {ny}',

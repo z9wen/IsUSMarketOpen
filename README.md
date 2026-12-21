@@ -42,3 +42,8 @@ npx wrangler kv key put manual '{"closed":{"2027-02-03":"National Day of Mournin
 
 `early` marks a 1:00 PM close. The site picks the change up within about 15
 minutes. Past dates are ignored, so old entries need no cleanup.
+
+## Previewing another moment
+
+Add `?at=` with a time to see the page as it would look then, for example
+`/?at=2026-12-24T15:00-05:00` (3:00 PM in New York on Christmas Eve).

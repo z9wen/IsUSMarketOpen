@@ -21,18 +21,25 @@ export function SessionBar({
   const showNow = now !== undefined && now >= start && now < end
   return (
     <div className={cn('relative', className)}>
-      <div className="relative h-2.5 overflow-hidden rounded-full bg-muted">
+      <div className="relative h-3">
+        <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-muted" />
         {sessions.map((s) => (
           <span
             key={s.start}
-            className={cn('absolute inset-y-0 border-r border-background', SESSION_BG[s.kind], now !== undefined && s.end <= now && 'opacity-35')}
+            className={cn(
+              'absolute top-1/2 -translate-y-1/2 rounded-full border-x border-background',
+              // Regular hours are the main event; extended sessions are a thinner band.
+              s.kind === 'regular' ? 'h-3' : 'h-1',
+              SESSION_BG[s.kind],
+              now !== undefined && s.end <= now && 'opacity-35',
+            )}
             style={{ left: percent(s.start), right: `calc(100% - ${percent(s.end)})` }}
           />
         ))}
       </div>
       {showNow && (
         <span
-          className="absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-foreground ring-2 ring-background"
+          className="absolute -inset-y-1.5 w-0.5 -translate-x-1/2 rounded-full bg-foreground ring-2 ring-background"
           style={{ left: percent(now) }}
         />
       )}
